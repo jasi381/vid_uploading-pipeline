@@ -1,15 +1,46 @@
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Android
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+
+# Kotlin
+*.kotlin_module
+
+# Gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+*.swp
+*.swo
+*~
+.orig
+*.tmp
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Misc
+*.log
+*.hprof
+*.png_original
+*.svg_original
+*.cache
