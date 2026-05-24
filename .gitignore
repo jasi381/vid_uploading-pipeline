@@ -1,15 +1,4 @@
-*.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-
-# Android
+# --- Android ---
 *.apk
 *.aab
 *.ap_
@@ -19,31 +8,54 @@ bin/
 gen/
 out/
 release/
-
-# Kotlin
 *.kotlin_module
+.gradle
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
 
-# Gradle
-build/
+# Gradle wrapper (keep the jar)
 !gradle/wrapper/gradle-wrapper.jar
 
-# IDE
+# --- Server / Node.js ---
+server/node_modules/
+server/dist/
+server/temp/
+server/coverage/
+server/*.log
+server/.eslintcache
+server/.env
+
+# --- Firebase secrets ---
+server/serviceAccount.json
+serviceAccountKey.json
+app/google-services.json
+*.p12
+*.pem
+
+# --- IDE ---
+.idea/
+*.iml
 *.swp
 *.swo
 *~
 .orig
 *.tmp
+.vscode/
 
-# OS
+# --- OS ---
+.DS_Store
 Thumbs.db
 Desktop.ini
 
-# AI assistant configs
+# --- AI / Config ---
 .opencode/
 
-# Misc
-*.log
+# --- Misc ---
 *.hprof
 *.png_original
 *.svg_original
 *.cache
+*.log

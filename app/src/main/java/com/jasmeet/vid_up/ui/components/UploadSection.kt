@@ -39,6 +39,8 @@ import kotlin.math.roundToInt
 fun UploadSection(
     isUploading: Boolean,
     uploadProgress: Float,
+    processingStatus: String? = null,
+    processingProgress: Int = 0,
     onUpload: () -> Unit,
     onRecordAgain: () -> Unit,
     modifier: Modifier = Modifier
@@ -93,7 +95,7 @@ fun UploadSection(
         }
 
         AnimatedVisibility(
-            visible = isUploading,
+            visible = isUploading || processingStatus != null,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut()
         ) {
@@ -102,8 +104,12 @@ fun UploadSection(
                     .fillMaxWidth()
                     .padding(top = 16.dp)
             ) {
+                val progressValue = when {
+                    processingProgress > 0 -> processingProgress / 100f
+                    else -> uploadProgress
+                }
                 LinearProgressIndicator(
-                    progress = { uploadProgress },
+                    progress = { progressValue },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)
@@ -112,10 +118,20 @@ fun UploadSection(
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
                 Text(
-                    text = "${(uploadProgress * 100).roundToInt()}%",
+                    text = when {
+                        processingStatus == "queued" -> "Queued for processing..."
+                        processingStatus == "processing" -> "Processing video... ${processingProgress}%"
+                        processingStatus == "ready" -> "Processing complete!"
+                        processingStatus == "failed" -> "Processing failed"
+                        else -> "${(uploadProgress * 100).roundToInt()}% uploaded"
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (processingStatus == "failed") {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),

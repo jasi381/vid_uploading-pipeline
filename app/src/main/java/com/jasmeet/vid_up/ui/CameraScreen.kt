@@ -79,8 +79,9 @@ fun CameraScreen(
     val videoUri by viewModel.videoUri.collectAsState()
     val isUploading by viewModel.isUploading.collectAsState()
     val uploadProgress by viewModel.uploadProgress.collectAsState()
-    val uploadedUrl by viewModel.uploadedUrl.collectAsState()
-    val showUrlDialog by viewModel.showUrlDialog.collectAsState()
+    val processingStatus by viewModel.processingStatus.collectAsState()
+    val processingProgress by viewModel.processingProgress.collectAsState()
+    val hlsUrl by viewModel.hlsUrl.collectAsState()
 
     var permissionsGranted by remember { mutableStateOf(false) }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
@@ -329,6 +330,8 @@ fun CameraScreen(
                     UploadSection(
                         isUploading = isUploading,
                         uploadProgress = uploadProgress,
+                        processingStatus = processingStatus,
+                        processingProgress = processingProgress,
                         onUpload = { recordedFile?.let { viewModel.uploadVideo(context, it) } },
                         onRecordAgain = { viewModel.resetRecording() },
                         modifier = Modifier.padding(16.dp)
@@ -338,9 +341,9 @@ fun CameraScreen(
         }
     }
 
-    if (showUrlDialog && uploadedUrl != null) {
+    if (hlsUrl != null && processingStatus == "ready") {
         UrlDialog(
-            url = uploadedUrl!!,
+            url = hlsUrl!!,
             onDismiss = { viewModel.dismissUrlDialog() },
             onCopy = { viewModel.copyUrl(context) }
         )
