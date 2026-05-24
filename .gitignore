@@ -38,6 +38,9 @@ build/
 Thumbs.db
 Desktop.ini
 
+# AI assistant configs
+.opencode/
+
 # Misc
 *.log
 *.hprof

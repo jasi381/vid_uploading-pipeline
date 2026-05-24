@@ -1,6 +1,7 @@
 package com.jasmeet.vid_up.ui.components
 
 import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +39,10 @@ fun VideoPlayerView(
 
     AndroidView(
         factory = { ctx ->
-            PlayerView(ctx).apply { useController = true }
+            PlayerView(ctx).apply {
+                useController = true
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            }
         },
         update = { view -> view.player = exoPlayer },
         modifier = modifier

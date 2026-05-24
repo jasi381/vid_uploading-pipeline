@@ -13,13 +13,23 @@ import androidx.camera.video.Recording
 import androidx.camera.video.VideoCapture
 import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,8 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,9 +56,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jasmeet.vid_up.ui.components.CameraPreview
 import com.jasmeet.vid_up.ui.components.RecordButton
+import com.jasmeet.vid_up.ui.components.RecordingTimer
 import com.jasmeet.vid_up.ui.components.UploadSection
 import com.jasmeet.vid_up.ui.components.UrlDialog
 import com.jasmeet.vid_up.ui.components.VideoPlayerView
+import com.jasmeet.vid_up.ui.theme.Rose600
+import com.jasmeet.vid_up.ui.theme.Slate950
 import com.jasmeet.vid_up.viewmodel.CameraViewModel
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -118,115 +134,206 @@ fun CameraScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = Color.Transparent
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Slate950,
+                            Color(0xFF0A0A1A),
+                            Color(0xFF0F0F23)
+                        )
+                    )
+                )
         ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
+            Column(
+                modifier = Modifier.fillMaxSize()
             ) {
-                if (videoUri != null) {
-                    VideoPlayerView(
-                        uri = videoUri!!,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    CameraPreview(
-                        onPreviewViewCreated = { previewView = it },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(12.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                ) {
+                    if (videoUri != null) {
+                        VideoPlayerView(
+                            uri = videoUri!!,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        CameraPreview(
+                            onPreviewViewCreated = { previewView = it },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
 
-                if (!permissionsGranted) {
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.7f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = "Camera & Audio permissions\nrequired to record video",
-                                color = Color.White,
-                                textAlign = TextAlign.Center,
-                                fontSize = 16.sp
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        Color.Black.copy(alpha = 0.4f)
+                                    ),
+                                    startY = 0f,
+                                    endY = 200f
+                                )
                             )
-                            Button(
-                                onClick = {
-                                    permissionLauncher.launch(
-                                        arrayOf(
-                                            Manifest.permission.CAMERA,
-                                            Manifest.permission.RECORD_AUDIO
+                            .align(Alignment.TopCenter)
+                            .statusBarsPadding()
+                    )
+
+                    RecordingTimer(
+                        isRecording = isRecording,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
+
+                    if (!permissionsGranted) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.radialGradient(
+                                        colors = listOf(
+                                            Color.Black.copy(alpha = 0.6f),
+                                            Color.Black.copy(alpha = 0.85f)
                                         )
                                     )
-                                },
-                                modifier = Modifier.padding(top = 16.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.padding(32.dp)
                             ) {
-                                Text("Grant Permissions")
+                                Text(
+                                    text = "Camera & Audio Access",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = "Permissions required to record video",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(Modifier.height(24.dp))
+                                Button(
+                                    onClick = {
+                                        permissionLauncher.launch(
+                                            arrayOf(
+                                                Manifest.permission.CAMERA,
+                                                Manifest.permission.RECORD_AUDIO
+                                            )
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Rose600
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.6f)
+                                        .height(50.dp)
+                                ) {
+                                    Text(
+                                        text = "Grant Permissions",
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 16.sp
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            if (videoUri == null) {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                AnimatedVisibility(
+                    visible = videoUri == null,
+                    enter = fadeIn(),
+                    exit = fadeOut()
                 ) {
-                    RecordButton(
-                        isRecording = isRecording,
-                        onClick = {
-                            if (isRecording) {
-                                activeRecording?.stop()
-                                activeRecording = null
-                            } else {
-                                val capture = videoCapture ?: return@RecordButton
-                                val file = File(
-                                    context.cacheDir,
-                                    "vid_${System.currentTimeMillis()}.mp4"
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (!isRecording) {
+                                Text(
+                                    text = "Tap to record",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White.copy(alpha = 0.6f)
                                 )
-                                val outputOptions = FileOutputOptions.Builder(file).build()
-                                val recording = capture.output
-                                    .prepareRecording(context, outputOptions)
-                                    .withAudioEnabled()
-                                    .start(cameraExecutor) { event ->
-                                        when (event) {
-                                            is VideoRecordEvent.Start -> {
-                                                viewModel.onRecordingStarted()
-                                            }
-                                            is VideoRecordEvent.Finalize -> {
-                                                if (!event.hasError()) {
-                                                    recordedFile = file
-                                                    viewModel.onRecordingFinished(
-                                                        event.outputResults.outputUri
-                                                    )
-                                                } else {
-                                                    viewModel.onRecordingError()
+                                Spacer(Modifier.height(8.dp))
+                            }
+                            RecordButton(
+                                isRecording = isRecording,
+                                onClick = {
+                                    if (isRecording) {
+                                        activeRecording?.stop()
+                                        activeRecording = null
+                                    } else {
+                                        val capture = videoCapture ?: return@RecordButton
+                                        val file = File(
+                                            context.cacheDir,
+                                            "vid_${System.currentTimeMillis()}.mp4"
+                                        )
+                                        val outputOptions = FileOutputOptions.Builder(file).build()
+                                        val recording = capture.output
+                                            .prepareRecording(context, outputOptions)
+                                            .withAudioEnabled()
+                                            .start(cameraExecutor) { event ->
+                                                when (event) {
+                                                    is VideoRecordEvent.Start -> {
+                                                        viewModel.onRecordingStarted()
+                                                    }
+                                                    is VideoRecordEvent.Finalize -> {
+                                                        if (!event.hasError()) {
+                                                            recordedFile = file
+                                                            viewModel.onRecordingFinished(
+                                                                event.outputResults.outputUri
+                                                            )
+                                                        } else {
+                                                            viewModel.onRecordingError()
+                                                        }
+                                                    }
+                                                    else -> { }
                                                 }
                                             }
-                                            else -> { }
-                                        }
+                                        activeRecording = recording
                                     }
-                                activeRecording = recording
-                            }
-                        },
+                                },
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = videoUri != null,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    UploadSection(
+                        isUploading = isUploading,
+                        uploadProgress = uploadProgress,
+                        onUpload = { recordedFile?.let { viewModel.uploadVideo(context, it) } },
+                        onRecordAgain = { viewModel.resetRecording() },
                         modifier = Modifier.padding(16.dp)
                     )
                 }
-            } else {
-                UploadSection(
-                    isUploading = isUploading,
-                    uploadProgress = uploadProgress,
-                    onUpload = { recordedFile?.let { viewModel.uploadVideo(context, it) } },
-                    onRecordAgain = { viewModel.resetRecording() },
-                    modifier = Modifier.padding(16.dp)
-                )
             }
         }
     }
